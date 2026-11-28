@@ -26,8 +26,7 @@ class Settings(BaseSettings):
     app_env: Literal["development", "test", "staging", "production"] = "development"
     log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     database_url: str = (
-        "postgresql+asyncpg://rescrew:change_this_local_dev_password"
-        "@127.0.0.1:5432/rescrew"
+        "postgresql+asyncpg://rescrew:change_this_local_dev_password@127.0.0.1:5432/rescrew"
     )
     redis_url: str = "redis://127.0.0.1:6379/0"
     jwt_secret_key: SecretStr = SecretStr(_DEFAULT_JWT_SECRET)
