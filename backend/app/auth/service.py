@@ -17,6 +17,9 @@ from app.core.config import get_settings
 from app.models.identity import Session, User
 
 
+_DUMMY_PASSWORD_HASH = hash_password("rescrew-dummy-password-not-for-login")
+
+
 class AuthError(Exception):
     """Expected authentication failure with a safe HTTP status and message."""
 
@@ -100,6 +103,7 @@ async def login_user(
     normalized_email = email.strip().casefold()
     user = await db.scalar(select(User).where(User.email == normalized_email))
     if user is None:
+        await run_in_threadpool(verify_password, password, _DUMMY_PASSWORD_HASH)
         raise AuthError(401, "Invalid email or password.")
     verified = await run_in_threadpool(verify_password, password, user.password_hash)
     if not verified:
