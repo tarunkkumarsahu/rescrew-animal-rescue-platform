@@ -15,7 +15,8 @@ Initial FastAPI backend foundation for the RESCREW animal rescue coordination pl
 Run these commands from the repository's `backend/` directory:
 
 ```powershell
-py -3.11 -m venv .venv
+python --version  # Confirm Python 3.11 or newer
+python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -e ".[dev]"
