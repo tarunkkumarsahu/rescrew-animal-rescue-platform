@@ -9,6 +9,10 @@ from app.auth.security import hash_refresh_token
 from app.models.identity import Membership, Organization, Session, User
 
 
+platform_admin_dependency = require_platform_admin()
+ngo_admin_dependency = require_org_role("ngo_admin")
+
+
 def register_user(client, email: str = "citizen@example.com") -> dict:
     response = client.post(
         "/api/v1/auth/register",
@@ -183,7 +187,7 @@ def test_organization_permissions_enforce_membership_and_role(client) -> None:
 
     @router.get("/test/org/{organization_id}")
     async def organization_admin_only(
-        membership: Membership = Depends(require_org_role("ngo_admin")),
+        membership: Membership = Depends(ngo_admin_dependency),
     ):
         return {"role": membership.role}
 
@@ -204,7 +208,7 @@ def test_platform_admin_permission_is_not_granted_to_citizen(client) -> None:
 
     @router.get("/test/platform-admin")
     async def platform_admin_only(
-        user: User = Depends(require_platform_admin()),
+        user: User = Depends(platform_admin_dependency),
     ):
         return {"is_platform_admin": user.is_platform_admin}
 
@@ -246,7 +250,7 @@ def test_organization_permission_rejects_wrong_role_and_pending_membership(clien
 
     @router.get("/test/pending-org/{organization_id}")
     async def organization_admin_only(
-        membership: Membership = Depends(require_org_role("ngo_admin")),
+        membership: Membership = Depends(ngo_admin_dependency),
     ):
         return {"role": membership.role}
 
@@ -274,7 +278,7 @@ def test_bootstrapped_platform_admin_passes_global_admin_check(client) -> None:
 
     @router.get("/test/platform-admin-allowed")
     async def platform_admin_only(
-        user: User = Depends(require_platform_admin()),
+        user: User = Depends(platform_admin_dependency),
     ):
         return {"is_platform_admin": user.is_platform_admin}
 
