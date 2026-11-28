@@ -5,8 +5,9 @@ Revises: 0001_enable_postgis
 Create Date: 2026-11-29
 """
 
-from alembic import op
 import sqlalchemy as sa
+
+from alembic import op
 
 
 revision = "0002_identity_sessions"
