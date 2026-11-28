@@ -8,7 +8,6 @@ from app.api.routes.health import router as health_router
 from app.core.config import get_settings
 from app.core.logging import configure_logging
 
-
 logger = logging.getLogger("rescrew.api")
 
 

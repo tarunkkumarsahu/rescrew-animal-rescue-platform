@@ -4,7 +4,6 @@ import sys
 from datetime import UTC, datetime
 from typing import Any
 
-
 _SAFE_EXTRA_FIELDS = (
     "request_id",
     "method",
