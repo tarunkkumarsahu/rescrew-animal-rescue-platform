@@ -149,7 +149,7 @@ Successful API responses include a server-generated `X-Request-ID` header. Use i
 - Authentication and session routes: `app/auth/routes.py`
 - Permission dependencies: `app/auth/permissions.py`
 
-No application tables for users, incidents, animals, cases, or assignments exist yet.
+Identity tables for users, organizations, memberships, and sessions are now present. Incident, animal, case, assignment, shelter, and care domain tables remain future work.
 
 ## Tests, lint and formatting
 
