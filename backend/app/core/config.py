@@ -1,6 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -24,6 +25,14 @@ class Settings(BaseSettings):
         "@127.0.0.1:5432/rescrew"
     )
     redis_url: str = "redis://127.0.0.1:6379/0"
+    jwt_secret_key: SecretStr = SecretStr(
+        "local-development-only-change-this-secret-before-deploying-123456"
+    )
+    jwt_algorithm: Literal["HS256"] = "HS256"
+    jwt_issuer: str = "rescrew-api"
+    jwt_audience: str = "rescrew-clients"
+    access_token_minutes: int = 15
+    refresh_token_days: int = 30
 
 
 @lru_cache
