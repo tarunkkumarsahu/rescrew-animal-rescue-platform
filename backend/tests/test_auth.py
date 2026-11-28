@@ -214,3 +214,74 @@ def test_platform_admin_permission_is_not_granted_to_citizen(client) -> None:
     )
 
     assert response.status_code == 403
+
+
+def test_organization_permission_rejects_wrong_role_and_pending_membership(client) -> None:
+    tokens = register_user(client)
+    user_id = UUID(tokens["user"]["id"])
+
+    async def seed_pending_volunteer_membership() -> str:
+        async with client.app.state.test_session_factory() as db:
+            organization = Organization(
+                name="Pending Rescue Partner",
+                organization_type="ngo",
+                verification_status="verified",
+            )
+            db.add(organization)
+            await db.flush()
+            db.add(
+                Membership(
+                    user_id=user_id,
+                    organization_id=organization.id,
+                    role="volunteer",
+                    membership_status="pending",
+                )
+            )
+            await db.commit()
+            return str(organization.id)
+
+    organization_id = asyncio.run(seed_pending_volunteer_membership())
+    router = APIRouter()
+
+    @router.get("/test/pending-org/{organization_id}")
+    async def organization_admin_only(
+        membership: Membership = Depends(require_org_role("ngo_admin")),
+    ):
+        return {"role": membership.role}
+
+    client.app.include_router(router)
+    response = client.get(
+        f"/test/pending-org/{organization_id}",
+        headers={"Authorization": f"Bearer {tokens['access_token']}"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_bootstrapped_platform_admin_passes_global_admin_check(client) -> None:
+    tokens = register_user(client)
+
+    async def promote_user() -> None:
+        async with client.app.state.test_session_factory() as db:
+            user = await db.get(User, UUID(tokens["user"]["id"]))
+            assert user is not None
+            user.is_platform_admin = True
+            await db.commit()
+
+    asyncio.run(promote_user())
+    router = APIRouter()
+
+    @router.get("/test/platform-admin-allowed")
+    async def platform_admin_only(
+        user: User = Depends(require_platform_admin()),
+    ):
+        return {"is_platform_admin": user.is_platform_admin}
+
+    client.app.include_router(router)
+    response = client.get(
+        "/test/platform-admin-allowed",
+        headers={"Authorization": f"Bearer {tokens['access_token']}"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["is_platform_admin"] is True
