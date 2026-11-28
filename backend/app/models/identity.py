@@ -22,6 +22,7 @@ class User(Base):
 
     __tablename__ = "users"
     __table_args__ = (
+        UniqueConstraint("email", name="uq_users_email"),
         CheckConstraint(
             "account_status IN ('active', 'suspended', 'disabled')",
             name="ck_users_account_status",
@@ -30,7 +31,7 @@ class User(Base):
     )
 
     id: Mapped[UUID] = mapped_column(Uuid(as_uuid=True), primary_key=True, default=uuid4)
-    email: Mapped[str] = mapped_column(String(320), nullable=False, unique=True)
+    email: Mapped[str] = mapped_column(String(320), nullable=False)
     display_name: Mapped[str] = mapped_column(String(120), nullable=False)
     password_hash: Mapped[str] = mapped_column(String(255), nullable=False)
     account_status: Mapped[str] = mapped_column(String(20), default="active", nullable=False)
