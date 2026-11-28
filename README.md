@@ -4,7 +4,7 @@ RESCREW is an AI-enabled animal rescue coordination platform designed to connect
 
 The initial pilot is planned for Goa, with an architecture intended to support expansion across India.
 
-> **Project status:** This repository is at the architecture and foundation stage. The technology choices and modules below describe the planned system; they should not be interpreted as already implemented or production-ready.
+> **Project status:** The initial public-facing Next.js homepage has been scaffolded on the `feat/public-homepage` branch. It currently uses temporary stock photography and illustrative portal content. Backend APIs, authentication, database integration, operational dashboards, and production workflows are not implemented yet.
 
 ## Mission
 
@@ -114,13 +114,14 @@ This is a conceptual domain outline, not a finalized SQL schema. Relationships, 
 - Validate uploads and restrict access to media through controlled storage URLs.
 - Define consent, data retention, backup, and deletion policies before production deployment.
 
-## Suggested repository structure
+## Repository structure
+
+The current web homepage is at the repository root. Planned services can be added alongside it as the application grows.
 
 ```text
 rescrew-animal-rescue-platform/
-├── frontend/
-│   ├── web/                  # Next.js web portals
-│   └── mobile/               # React Native + Expo apps
+├── app/                      # Next.js App Router pages and global styles
+├── lib/                      # Shared web content and temporary image references
 ├── backend/
 │   ├── app/                  # FastAPI application
 │   └── tests/
@@ -143,7 +144,7 @@ rescrew-animal-rescue-platform/
 └── README.md
 ```
 
-Directories are a proposed organization and can be added as implementation begins.
+The backend, mobile app, database migrations, AI services, and infrastructure directories are planned and have not been scaffolded yet.
 
 ## Development roadmap
 
@@ -173,9 +174,27 @@ Directories are a proposed organization and can be added as implementation begin
 
 ## Getting started
 
-Implementation has not yet been scaffolded. Setup instructions will be added alongside the first working frontend and backend services.
+### Public web homepage
 
-When implementation begins, local configuration should be stored in environment files that are excluded from version control. Use `.env.example` for documented variable names without real secrets.
+The initial Next.js + TypeScript homepage lives in the repository root.
+
+Requirements: Node.js 20.9 or later and npm.
+
+```bash
+npm install
+npm run dev
+```
+
+Open `http://localhost:3000` in your browser. To verify a production build and TypeScript types:
+
+```bash
+npm run typecheck
+npm run build
+```
+
+Temporary homepage image URLs are centralized in `lib/site-data.ts`. Replace them with RESCREW-owned or properly licensed images before production. The current homepage is a visual foundation only; its links and forms are not connected to backend rescue workflows yet.
+
+When backend services are added, local configuration should be stored in environment files excluded from version control. Use `.env.example` for documented variable names without real secrets.
 
 ## Contribution approach
 
