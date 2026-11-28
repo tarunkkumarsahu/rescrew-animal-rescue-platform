@@ -63,23 +63,20 @@ jobs:
             git push origin HEAD:feat/auth-rbac
           fi
 
-      - name: Upload Ruff-fixed backend files for review
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ruff-fixed-auth-files
-          if-no-files-found: error
-          path: |
-            backend/app/api/routes/health.py
-            backend/app/auth/dependencies.py
-            backend/app/auth/routes.py
-            backend/app/auth/security.py
-            backend/app/auth/service.py
-            backend/app/core/config.py
-            backend/app/core/database.py
-            backend/app/core/redis_client.py
-            backend/app/main.py
-            backend/migrations/env.py
-            backend/migrations/versions/0001_enable_postgis.py
-            backend/migrations/versions/0002_identity_sessions_memberships.py
-            backend/tests/test_auth.py
+      - name: Commit Ruff fixes from pull request checks
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.ref == 'feat/auth-rbac' && github.event.pull_request.head.repo.full_name == github.repository
+        working-directory: .
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+        run: |
+          git diff --binary -- backend > "$RUNNER_TEMP/ruff-fixes.patch"
+          if [[ -s "$RUNNER_TEMP/ruff-fixes.patch" ]]; then
+            git fetch origin "$HEAD_REF"
+            git switch --detach FETCH_HEAD
+            git apply "$RUNNER_TEMP/ruff-fixes.patch"
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add backend
+            git commit -m "style(auth): apply Ruff import and formatting fixes"
+            git push origin HEAD:"$HEAD_REF"
+          fi
