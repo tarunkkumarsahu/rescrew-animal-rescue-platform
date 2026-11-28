@@ -5,7 +5,6 @@ import {
   ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
-  Bell,
   Building2,
   ChevronDown,
   ChevronRight,
@@ -128,7 +127,7 @@ export default function HomePage() {
     <main>
       <div className="top-note">
         <span className="top-note__dot" />
-        A connected network for animal rescue and welfare
+        Platform preview · Operational features are being developed
         <span className="top-note__right">Pilot experience · Goa, India</span>
       </div>
 
@@ -158,7 +157,7 @@ export default function HomePage() {
             >
               <Search size={19} />
             </button>
-            <a className="login-link" href="#login">NGO / Volunteer Login <ArrowUpRight size={14} /></a>
+            <a className="login-link" href="#portal-access">NGO / Volunteer Access <ArrowUpRight size={14} /></a>
             <a className="header-help" href="#help"><CircleHelp size={16} /> Help</a>
           </div>
         </div>
@@ -316,14 +315,14 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="join-banner">
+      <section className="join-banner" id="portal-access">
         <div className="join-banner__icon"><HeartHandshake size={27} /></div>
         <div>
           <span className="eyebrow">BETTER TOGETHER</span>
           <h2>Be part of the rescue network.</h2>
-          <p>Are you an NGO, veterinarian, shelter or volunteer? Help build a more connected response.</p>
+          <p>NGO and volunteer workspaces are being developed. Join the network as the platform takes shape.</p>
         </div>
-        <a className="button button--orange" href="#login">Join the network <ArrowUpRight size={16} /></a>
+        <a className="button button--orange" href="#portal-access">Join the network <ArrowUpRight size={16} /></a>
       </section>
 
       <footer className="site-footer" id="help">
@@ -334,7 +333,7 @@ export default function HomePage() {
               <span className="brand-copy"><strong>RESCREW</strong><small>ANIMAL RESCUE NETWORK</small></span>
             </a>
             <p>Connecting people, organizations and resources to improve animal rescue and welfare.</p>
-            <a className="footer-contact" href="mailto:hello@rescrew.org">Contact the RESCREW team <ArrowUpRight size={14} /></a>
+            <a className="footer-contact" href="#portal-access">Explore partnership access <ArrowUpRight size={14} /></a>
           </div>
           <div className="footer-links">
             <div><h3>For citizens</h3><a href="#report">Report an emergency</a><a href="#services">Track a rescue</a><a href="#services">Lost & Found</a><a href="#services">Rescue resources</a></div>
