@@ -62,3 +62,24 @@ jobs:
             git commit -m "style(auth): apply Ruff import and formatting fixes"
             git push origin HEAD:feat/auth-rbac
           fi
+
+      - name: Upload Ruff-fixed backend files for review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ruff-fixed-auth-files
+          if-no-files-found: error
+          path: |
+            backend/app/api/routes/health.py
+            backend/app/auth/dependencies.py
+            backend/app/auth/routes.py
+            backend/app/auth/security.py
+            backend/app/auth/service.py
+            backend/app/core/config.py
+            backend/app/core/database.py
+            backend/app/core/redis_client.py
+            backend/app/main.py
+            backend/migrations/env.py
+            backend/migrations/versions/0001_enable_postgis.py
+            backend/migrations/versions/0002_identity_sessions_memberships.py
+            backend/tests/test_auth.py
