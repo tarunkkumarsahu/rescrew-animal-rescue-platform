@@ -3,6 +3,7 @@ from collections.abc import Iterator
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy.engine import URL
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
@@ -14,10 +15,11 @@ from app.models import Membership, Organization, Session, User  # noqa: F401
 @pytest.fixture
 def client(tmp_path) -> Iterator[TestClient]:
     database_path = tmp_path / "rescrew-test.sqlite"
-    engine = create_async_engine(
-        f"sqlite+aiosqlite:///{database_path}",
-        poolclass=NullPool,
+    database_url = URL.create(
+        "sqlite+aiosqlite",
+        database=str(database_path),
     )
+    engine = create_async_engine(database_url, poolclass=NullPool)
     session_factory = async_sessionmaker(engine, expire_on_commit=False)
 
     async def create_schema() -> None:
