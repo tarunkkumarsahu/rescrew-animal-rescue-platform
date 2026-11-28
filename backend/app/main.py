@@ -1,4 +1,7 @@
+import asyncio
 import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from time import perf_counter
 from uuid import uuid4
 
@@ -6,9 +9,25 @@ from fastapi import FastAPI, Request, Response
 
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
+from app.core.database import dispose_database
 from app.core.logging import configure_logging
+from app.core.redis_client import close_redis
+
 
 logger = logging.getLogger("rescrew.api")
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    """Release database and Redis pools when the API process stops."""
+    try:
+        yield
+    finally:
+        await asyncio.gather(
+            dispose_database(),
+            close_redis(),
+            return_exceptions=True,
+        )
 
 
 def create_app() -> FastAPI:
@@ -23,6 +42,7 @@ def create_app() -> FastAPI:
         openapi_url="/api/v1/openapi.json",
         docs_url="/docs",
         redoc_url="/redoc",
+        lifespan=lifespan,
     )
 
     @application.middleware("http")

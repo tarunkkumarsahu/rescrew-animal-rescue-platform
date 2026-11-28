@@ -4,7 +4,7 @@ RESCREW is an AI-enabled animal rescue coordination platform designed to connect
 
 The initial pilot is planned for Goa, with an architecture intended to support expansion across India.
 
-> **Project status:** The initial public-facing Next.js homepage has been scaffolded on the `feat/public-homepage` branch. It currently uses temporary stock photography and illustrative portal content. Backend APIs, authentication, database integration, operational dashboards, and production workflows are not implemented yet.
+> **Project status:** The public-facing Next.js homepage and FastAPI service foundation are implemented. Local PostgreSQL/PostGIS + Redis Compose configuration, async database/cache clients, and the initial PostGIS migration are included in the database-infrastructure feature branch. Authentication, application domain tables, operational dashboards, and end-to-end rescue workflows are not implemented yet.
 
 ## Mission
 
@@ -173,6 +173,10 @@ The backend, mobile app, database migrations, AI services, and infrastructure di
 - Optional GPS tracking device integrations and wider ecosystem integrations.
 
 ## Getting started
+
+### Local database infrastructure
+
+The local development environment uses Docker Compose with PostgreSQL + PostGIS and Redis. See [backend setup instructions](backend/README.md#1-start-local-infrastructure) for the complete Windows PowerShell and macOS/Linux setup, migrations, API readiness check, and safe shutdown commands. Copy `.env.example` to `.env` at the repository root before starting Compose.
 
 ### Public web homepage
 
