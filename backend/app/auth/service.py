@@ -4,6 +4,7 @@ from uuid import UUID, uuid4
 from sqlalchemy import select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.auth.security import (
     create_access_token,
@@ -70,10 +71,11 @@ async def register_citizen(
     if existing is not None:
         raise AuthError(409, "An account with this email already exists.")
 
+    password_hash = await run_in_threadpool(hash_password, password)
     user = User(
         email=normalized_email,
         display_name=display_name.strip(),
-        password_hash=hash_password(password),
+        password_hash=password_hash,
         account_status="active",
         is_platform_admin=False,
     )
@@ -97,7 +99,10 @@ async def login_user(
 ) -> dict:
     normalized_email = email.strip().casefold()
     user = await db.scalar(select(User).where(User.email == normalized_email))
-    if user is None or not verify_password(password, user.password_hash):
+    if user is None:
+        raise AuthError(401, "Invalid email or password.")
+    verified = await run_in_threadpool(verify_password, password, user.password_hash)
+    if not verified:
         raise AuthError(401, "Invalid email or password.")
     if user.account_status != "active":
         raise AuthError(403, "This account is not currently active.")
