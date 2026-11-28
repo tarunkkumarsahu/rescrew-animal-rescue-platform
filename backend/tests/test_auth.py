@@ -36,9 +36,7 @@ def test_register_creates_citizen_and_argon2_password_hash(client) -> None:
 
     async def read_hash() -> str:
         async with client.app.state.test_session_factory() as db:
-            user = await db.scalar(
-                select(User).where(User.email == "citizen@example.com")
-            )
+            user = await db.scalar(select(User).where(User.email == "citizen@example.com"))
             assert user is not None
             return user.password_hash
 
@@ -97,10 +95,13 @@ def test_refresh_rotates_token_and_reuse_revokes_session_family(client) -> None:
     assert refreshed.status_code == 200
     rotated = refreshed.json()
     assert rotated["refresh_token"] != original["refresh_token"]
-    assert client.get(
-        "/api/v1/auth/me",
-        headers={"Authorization": f"Bearer {original['access_token']}"},
-    ).status_code == 401
+    assert (
+        client.get(
+            "/api/v1/auth/me",
+            headers={"Authorization": f"Bearer {original['access_token']}"},
+        ).status_code
+        == 401
+    )
 
     replay = client.post(
         "/api/v1/auth/refresh",
@@ -140,9 +141,7 @@ def test_user_can_revoke_only_their_own_sessions(client) -> None:
     assert sessions.status_code == 200
     assert len(sessions.json()) == 2
 
-    second_session_id = next(
-        item["id"] for item in sessions.json() if not item["is_current"]
-    )
+    second_session_id = next(item["id"] for item in sessions.json() if not item["is_current"])
     revoke = client.delete(
         f"/api/v1/auth/sessions/{second_session_id}",
         headers=first_headers,
