@@ -5,7 +5,8 @@ from fastapi import APIRouter, Depends
 from sqlalchemy import select
 
 from app.auth.permissions import require_org_role, require_platform_admin
-from app.models.identity import Membership, Organization, User
+from app.auth.security import hash_refresh_token
+from app.models.identity import Membership, Organization, Session, User
 
 
 def register_user(client, email: str = "citizen@example.com") -> dict:
@@ -285,3 +286,18 @@ def test_bootstrapped_platform_admin_passes_global_admin_check(client) -> None:
 
     assert response.status_code == 200
     assert response.json()["is_platform_admin"] is True
+
+
+def test_refresh_token_is_stored_as_hash_only(client) -> None:
+    tokens = register_user(client)
+    user_id = UUID(tokens["user"]["id"])
+
+    async def read_refresh_hash() -> str:
+        async with client.app.state.test_session_factory() as db:
+            session = await db.scalar(select(Session).where(Session.user_id == user_id))
+            assert session is not None
+            return session.refresh_token_hash
+
+    stored_hash = asyncio.run(read_refresh_hash())
+    assert stored_hash == hash_refresh_token(tokens["refresh_token"])
+    assert stored_hash != tokens["refresh_token"]
