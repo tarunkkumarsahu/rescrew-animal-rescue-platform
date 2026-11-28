@@ -186,6 +186,84 @@ This stops and removes containers but preserves named volumes and local database
 
 > **Data-loss warning:** `docker compose down -v` also deletes the named PostgreSQL and Redis volumes. Use it only when you intentionally want to erase all local database and cache data.
 
+
+## Authentication and authorization (RES-010 / RES-011)
+
+### Public registration and login
+
+Public registration creates a **citizen account only**. It cannot assign a platform-admin or organization role.
+
+| Method | Endpoint | Purpose |
+|---|---|---|
+| POST | `/api/v1/auth/register` | Create a citizen account and start a session |
+| POST | `/api/v1/auth/login` | Authenticate with email and password |
+| POST | `/api/v1/auth/refresh` | Rotate an opaque refresh token |
+| POST | `/api/v1/auth/logout` | Revoke the current session |
+| GET | `/api/v1/auth/me` | Return the authenticated user and memberships |
+| GET | `/api/v1/auth/sessions` | List the current user's active sessions |
+| DELETE | `/api/v1/auth/sessions/{session_id}` | Revoke one of the current user's sessions |
+| GET | `/api/v1/auth/organizations/{organization_id}/membership` | Read the caller's own membership in an organization |
+
+Passwords must contain at least 12 characters and are stored as Argon2 hashes. Login failures use a generic invalid-email-or-password response.
+
+### Example registration
+
+```json
+{
+  "email": "citizen@example.com",
+  "display_name": "Example Citizen",
+  "password": "Use-A-Long-Unique-Password"
+}
+```
+
+A successful registration returns a short-lived access token, an opaque refresh token, and the created user profile. The raw refresh token is returned only to the client; the database stores its SHA-256 hash.
+
+### Token and session behavior
+
+- Access tokens are signed JWTs with a 15-minute default lifetime.
+- Every access token includes a session ID and is checked against an active, unrevoked database session on each authenticated request.
+- Refresh tokens are opaque random values, stored only as hashes, and rotated every time they are used.
+- Reuse of a previously rotated refresh token revokes the entire related session family.
+- Logging out or revoking a session immediately makes access tokens for that session unusable.
+- Default refresh-token lifetime is 30 days.
+
+**Client storage:** Native mobile clients should store refresh tokens in OS-backed secure storage. Do not put refresh tokens in browser localStorage. The web application should use a backend-for-frontend or secure HttpOnly cookie integration before browser login is released. Always use HTTPS outside local development.
+
+### Role model
+
+- `citizen` is the only role granted by public registration.
+- `platform_admin` is a global account privilege and cannot be requested from public registration.
+- Organization roles are attached to a user + organization membership: `ngo_admin`, `ngo_coordinator`, `volunteer`, `shelter_manager`, `veterinarian`, and `clinic_staff`.
+- Organization-protected routes require an active membership, an allowed role, and a verified organization.
+- Users can belong to multiple organizations. Cross-organization access is not implied.
+- Full organization registration, verification, and invitation workflows are separate follow-up work.
+
+### Bootstrap the first platform administrator
+
+There is deliberately no public admin-registration endpoint. After the identity migration has run, use an interactive local terminal from the `backend/` directory:
+
+```powershell
+python -m scripts.create_platform_admin
+```
+
+The command prompts for an email, display name, and password (minimum 12 characters). Restrict access to this command and database credentials. It is intended for controlled operator use only.
+
+### JWT secret configuration
+
+The checked-in development example contains a local-only JWT secret. Do not reuse it outside local development.
+
+Generate a new value:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
+```
+
+Set the generated value as `RESCREW_JWT_SECRET_KEY` in `backend/.env`. Staging and production settings reject the development default.
+
+### Security work still required before public launch
+
+This milestone does not implement email/phone verification, password reset, login/registration rate limiting, account recovery, web HttpOnly-cookie integration, or a formal account deletion/retention workflow. These must be designed and tested before public production use. Organization onboarding and invitations are handled in RES-012/013.
+
 ## Project structure
 
 ```text
