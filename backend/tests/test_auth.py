@@ -1,5 +1,5 @@
 import asyncio
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import select
@@ -168,7 +168,7 @@ def test_organization_permissions_enforce_membership_and_role(client) -> None:
             await db.flush()
             db.add(
                 Membership(
-                    user_id=user_id,
+                    user_id=UUID(user_id),
                     organization_id=organization.id,
                     role=role,
                     membership_status="active",
