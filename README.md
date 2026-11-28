@@ -4,7 +4,7 @@ RESCREW is an AI-enabled animal rescue coordination platform designed to connect
 
 The initial pilot is planned for Goa, with an architecture intended to support expansion across India.
 
-> **Project status:** The public-facing Next.js homepage and FastAPI service foundation are implemented. Local PostgreSQL/PostGIS + Redis Compose configuration, async database/cache clients, and the initial PostGIS migration are included in the database-infrastructure feature branch. Authentication, application domain tables, operational dashboards, and end-to-end rescue workflows are not implemented yet.
+> **Project status:** The public-facing Next.js homepage, FastAPI foundation, and local PostgreSQL/PostGIS + Redis infrastructure are implemented. Authentication, revocable sessions, and role/organization-scoped permission foundations are being developed on the auth-rbac feature branch. Organization onboarding, application rescue-domain tables, operational dashboards, and end-to-end rescue workflows are not implemented yet.
 
 ## Mission
 
