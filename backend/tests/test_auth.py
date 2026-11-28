@@ -8,7 +8,6 @@ from app.auth.permissions import require_org_role, require_platform_admin
 from app.auth.security import hash_refresh_token
 from app.models.identity import Membership, Organization, Session, User
 
-
 platform_admin_dependency = require_platform_admin()
 ngo_admin_dependency = require_org_role("ngo_admin")
 

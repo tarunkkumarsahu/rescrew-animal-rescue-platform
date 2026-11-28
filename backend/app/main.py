@@ -16,7 +16,6 @@ from app.core.database import dispose_database
 from app.core.logging import configure_logging
 from app.core.redis_client import close_redis
 
-
 logger = logging.getLogger("rescrew.api")
 
 

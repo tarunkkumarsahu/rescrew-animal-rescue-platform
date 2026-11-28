@@ -26,7 +26,6 @@ from app.auth.service import (
 from app.core.database import get_db_session
 from app.models.identity import Membership, Organization, User
 
-
 router = APIRouter(prefix="/api/v1/auth", tags=["Authentication"])
 
 

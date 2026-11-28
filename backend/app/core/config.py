@@ -4,10 +4,7 @@ from typing import Literal
 from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-
-_DEFAULT_JWT_SECRET = (
-    "local-development-only-change-this-secret-before-deploying-123456"
-)
+_DEFAULT_JWT_SECRET = "local-development-only-change-this-secret-before-deploying-123456"
 
 
 class Settings(BaseSettings):

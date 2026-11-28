@@ -9,7 +9,6 @@ from app.core.config import get_settings
 from app.core.database import ping_database
 from app.core.redis_client import ping_redis
 
-
 router = APIRouter()
 
 

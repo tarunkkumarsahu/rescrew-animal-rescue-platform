@@ -6,9 +6,7 @@ Create Date: 2026-11-29
 """
 
 import sqlalchemy as sa
-
 from alembic import op
-
 
 revision = "0002_identity_sessions"
 down_revision = "0001_enable_postgis"

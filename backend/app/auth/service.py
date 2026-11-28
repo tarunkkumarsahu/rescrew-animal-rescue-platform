@@ -16,7 +16,6 @@ from app.auth.security import (
 from app.core.config import get_settings
 from app.models.identity import Session, User
 
-
 _DUMMY_PASSWORD_HASH = hash_password("rescrew-dummy-password-not-for-login")
 
 
