@@ -125,7 +125,7 @@ class Session(Base):
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     revoked_reason: Mapped[str | None] = mapped_column(String(40))
     replaced_by_session_id: Mapped[UUID | None] = mapped_column(
-        Uuid(as_uuid=True), ForeignKey("sessions.id", use_alter=True)
+        Uuid(as_uuid=True), ForeignKey("sessions.id")
     )
     user_agent: Mapped[str | None] = mapped_column(String(255))
     created_at: Mapped[datetime] = mapped_column(
