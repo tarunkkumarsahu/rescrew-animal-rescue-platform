@@ -174,6 +174,10 @@ The backend, mobile app, database migrations, AI services, and infrastructure di
 
 ## Getting started
 
+### Local database infrastructure
+
+The local development environment uses Docker Compose with PostgreSQL + PostGIS and Redis. See [backend setup instructions](backend/README.md#1-start-local-infrastructure) for the complete Windows PowerShell and macOS/Linux setup, migrations, API readiness check, and safe shutdown commands. Copy `.env.example` to `.env` at the repository root before starting Compose.
+
 ### Public web homepage
 
 The initial Next.js + TypeScript homepage lives in the repository root.
