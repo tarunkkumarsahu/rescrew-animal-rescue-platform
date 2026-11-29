@@ -136,7 +136,7 @@ export default function HomePage() {
 
     const intervalId = window.setInterval(() => {
       setHeroIndex((current) => (current + 1) % heroSlides.length);
-    }, 6500);
+    }, 4000);
 
     return () => window.clearInterval(intervalId);
   }, []);
