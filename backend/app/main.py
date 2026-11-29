@@ -6,13 +6,15 @@ from time import perf_counter
 from uuid import uuid4
 
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 
 from app.api.routes.health import router as health_router
+from app.auth.routes import router as auth_router
+from app.auth.service import AuthError
 from app.core.config import get_settings
 from app.core.database import dispose_database
 from app.core.logging import configure_logging
 from app.core.redis_client import close_redis
-
 
 logger = logging.getLogger("rescrew.api")
 
@@ -44,6 +46,13 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
         lifespan=lifespan,
     )
+
+    @application.exception_handler(AuthError)
+    async def handle_auth_error(_: Request, exc: AuthError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.message},
+        )
 
     @application.middleware("http")
     async def request_logging_middleware(request: Request, call_next) -> Response:
@@ -83,6 +92,7 @@ def create_app() -> FastAPI:
         return response
 
     application.include_router(health_router)
+    application.include_router(auth_router)
     return application
 
 
