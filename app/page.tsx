@@ -1,13 +1,13 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import {
-  ArrowDownRight, ArrowRight, ArrowUpRight, Building2, ChevronDown,
+  ArrowDownRight, ArrowRight, ArrowUpRight, Building2, ChevronDown, ChevronLeft,
   ChevronRight, CircleHelp, Heart, HeartHandshake, Hospital, Languages,
   MapPin, Menu, PawPrint, QrCode, Search, ShieldCheck, ShieldPlus, Siren,
   Stethoscope, Truck, Users, X
 } from "lucide-react";
-import { siteImages } from "@/lib/site-data";
+import { heroSlides, siteImages } from "@/lib/site-data";
 
 type DialogKind = "report" | "track" | "access" | "directory" | "help" | "info" | null;
 type DemoReport = {
@@ -114,6 +114,7 @@ const searchItems = [
 ];
 
 export default function HomePage() {
+  const [heroIndex, setHeroIndex] = useState(0);
   const [menuOpen, setMenuOpen] = useState(false);
   const [openNavGroup, setOpenNavGroup] = useState<string | null>(null);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -128,6 +129,27 @@ export default function HomePage() {
   const [trackCode, setTrackCode] = useState("");
   const [trackedReport, setTrackedReport] = useState<DemoReport | null>(null);
   const [trackChecked, setTrackChecked] = useState(false);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+
+    const intervalId = window.setInterval(() => {
+      setHeroIndex((current) => (current + 1) % heroSlides.length);
+    }, 6500);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
+  const activeHeroSlide = heroSlides[heroIndex];
+
+  const showPreviousHeroSlide = () => {
+    setHeroIndex((current) => (current - 1 + heroSlides.length) % heroSlides.length);
+  };
+
+  const showNextHeroSlide = () => {
+    setHeroIndex((current) => (current + 1) % heroSlides.length);
+  };
 
   const filteredSearchItems = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
@@ -313,12 +335,13 @@ export default function HomePage() {
       </header>
 
       <section className="hero" aria-labelledby="hero-title">
-        <img className="hero__image" src={siteImages.hero} alt="Dogs together outdoors, representing the animal rescue community" />
+        <img key={activeHeroSlide.image} className="hero__image" src={activeHeroSlide.image} alt={activeHeroSlide.alt} />
         <div className="hero__shade" />
         <div className="hero__content">
           <span className="eyebrow eyebrow--light"><span /> PEOPLE. PAWS. PURPOSE.</span>
+          <span className="hero__species-label" aria-live="polite">Now showing: {activeHeroSlide.label}</span>
           <h1 id="hero-title">Every rescue<br />starts with <em>one report.</em></h1>
-          <p>Bringing citizens, NGOs, volunteers and shelters together to make animal rescue more connected.</p>
+          <p>From dogs and cats to cattle, birds and other community animals, RESCREW brings people and rescue teams together.</p>
           <div className="hero__actions">
             <button className="button button--orange" type="button" onClick={() => runAction("report")}>
               Report an Emergency <ArrowUpRight size={16} />
@@ -329,6 +352,27 @@ export default function HomePage() {
         <div className="hero__bottomline">
           <span><MapPin size={14} /> Starting with a pilot network in Goa</span>
           <span>One network. A better chance at rescue.</span>
+        </div>
+        <div className="hero__carousel-controls" role="group" aria-label="Animal photo slideshow controls">
+          <button type="button" className="hero__carousel-arrow" onClick={showPreviousHeroSlide} aria-label="Previous animal photo">
+            <ChevronLeft size={17} />
+          </button>
+          <div className="hero__carousel-dots">
+            {heroSlides.map((slide, index) => (
+              <button
+                type="button"
+                key={slide.label}
+                className={index === heroIndex ? "hero__carousel-dot hero__carousel-dot--active" : "hero__carousel-dot"}
+                onClick={() => setHeroIndex(index)}
+                aria-label={`Show ${slide.label} photo`}
+                aria-pressed={index === heroIndex}
+              />
+            ))}
+          </div>
+          <button type="button" className="hero__carousel-arrow" onClick={showNextHeroSlide} aria-label="Next animal photo">
+            <ChevronRight size={17} />
+          </button>
+          <span className="hero__carousel-count">{heroIndex + 1} / {heroSlides.length}</span>
         </div>
       </section>
 
