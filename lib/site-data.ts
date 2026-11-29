@@ -12,6 +12,44 @@ export const siteImages = {
   updateThree: "https://images.unsplash.com/photo-1573865526739-10659fec78a5?auto=format&fit=crop&w=800&q=82"
 } as const;
 
+export const heroSlides = [
+  {
+    label: "Dogs",
+    image: siteImages.hero,
+    alt: "Two dogs together outdoors"
+  },
+  {
+    label: "Cats",
+    image: "https://images.unsplash.com/photo-1514888286974-6c03e2ca1dba?auto=format&fit=crop&w=2000&q=85",
+    alt: "A cat looking curiously toward the camera"
+  },
+  {
+    label: "Cattle",
+    image: "https://images.unsplash.com/photo-1762536982830-0901870b6b5f?auto=format&fit=crop&w=2000&q=85",
+    alt: "Cattle walking together along a rural path"
+  },
+  {
+    label: "Birds",
+    image: "https://images.unsplash.com/photo-1750589223614-8caab5695dc9?auto=format&fit=crop&w=2000&q=85",
+    alt: "A kingfisher perched on a branch"
+  },
+  {
+    label: "Goats",
+    image: "https://images.unsplash.com/photo-1719563643669-6b3856b4f930?auto=format&fit=crop&w=2000&q=85",
+    alt: "A young goat standing in a green meadow"
+  },
+  {
+    label: "Horses",
+    image: "https://images.unsplash.com/flagged/photo-1557296126-ae91316e5746?auto=format&fit=crop&w=2000&q=85",
+    alt: "A chestnut horse standing in a grassy field"
+  },
+  {
+    label: "Rabbits",
+    image: "https://images.unsplash.com/photo-1643212263619-46b1a2295b94?auto=format&fit=crop&w=2000&q=85",
+    alt: "A white rabbit resting in green grass"
+  }
+] as const;
+
 /**
  * Temporary stock photography is used during initial UI development.
  * Replace these URLs with consented RESCREW-owned images before production.
